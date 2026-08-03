@@ -1,23 +1,116 @@
-# MindMetric 🧠
+# Real-time Leaderboard System
 
-A hybrid web-to-desktop application designed to assess cognitive performance while enforcing digital wellness limits[ ]. This system utilizes a centralized web dashboard to manage user telemetry, launch standalone desktop cognitive games asynchronously, and generate dynamic performance reports[ ].
+This project is a **real-time leaderboard system** built using **FastAPI**, **Redis**, and **SQLite**. It allows users to register, log in, submit scores for games, and view a real-time leaderboard. The system combines **Redis** for real-time leaderboard updates and **SQLite** for persistent score history.
 
-## 🛠️ Technology Stack
-* **Backend:** Python 3.x, Flask WSGI Server[ ]
-* **Database:** MongoDB (using PyMongo) with local JSON fallback storage[ ]
-* **Game Development:** Pygame / pygame-ce for standalone desktop execution[ ]
-* **Frontend:** HTML5, CSS3, JavaScript, Flask Templates/Jinja2[ ]
-* **Security & Auth:** Flask sessions, bcrypt password hashing, python-dotenv[ ]
-* **Reporting:** FPDF library for dynamic PDF generation[ ]
+---
 
-## ✨ Core System Features
-* **Wellness Guard Engine:** Tracks "Focus Load" (total recorded playtime) and enforces custom daily usage limits, actively intercepting and blocking game execution if limits are exceeded[ ].
-* **Multi-Process Node Execution:** The Flask backend utilizes Python's `subprocess.Popen()` method to asynchronously launch standalone Pygame desktop modules (like Sudoku or Snake) directly from the web browser[ ].
-* **Secure Score API:** Game nodes communicate back to the Flask backend using a score submission endpoint, which utilizes signed game tokens to verify and securely store final scores in MongoDB[ ].
-* **Telemetry Reporting:** Features an internal reporting engine (MADS) that fetches user session data, simulated cognitive indicators, and wellness status to generate a downloadable PDF report on the fly[ ].
-* **Robust Authentication:** Implements a complete user registration and login system protected by bcrypt hashing and secure session management[ ].
-* **Dynamic Leaderboards:** Aggregates data from the `daily_usage` database collection to display real-time, sorted top performers on the central dashboard[ ].
+## Features
 
-## 🏗️ System Architecture
-MindMetric operates as a hybrid local software system[ ]. The Flask web interface acts as the primary control plane, managing the local MongoDB connections and tracking user sessions[ ]. When a user launches a cognitive game (Node), it executes as a separate desktop window outside the browser, eventually communicating its telemetry back to the central Flask API[ ].
+1. **User Authentication**:
+   - Users can register and log in to the system.
+   - Passwords are securely hashed using **bcrypt**.
 
+2. **Score Submission**:
+   - Users can submit scores for different games.
+   - Scores are validated to ensure they are between 0 and 9.
+
+3. **Real-time Leaderboard**:
+   - Scores are stored in **Redis sorted sets** for efficient real-time updates.
+   - The leaderboard displays all scores from both **Redis** (real-time) and **SQLite** (persistent).
+
+4. **Persistent Score History**:
+   - Scores are also stored in **SQLite** for persistent storage.
+   - The leaderboard combines data from both Redis and SQLite.
+
+5. **Frontend**:
+   - A simple HTML frontend is provided for user interaction.
+   - **TailwindCSS** is used for styling.
+
+---
+
+## Technologies Used
+
+- **Backend**:
+  - **FastAPI**: A modern, fast (high-performance) web framework for building APIs with Python.
+  - **Redis**: An in-memory data structure store used for real-time leaderboard updates.
+  - **SQLite**: A lightweight, serverless database for persistent score storage.
+  - **SQLAlchemy**: An ORM (Object-Relational Mapping) library for interacting with SQLite.
+
+- **Frontend**:
+  - **HTML**: For the user interface.
+  - **TailwindCSS**: A utility-first CSS framework for styling.
+
+- **Authentication**:
+  - **JWT (JSON Web Tokens)**: For secure user authentication.
+  - **bcrypt**: For password hashing.
+
+---
+## Setup Instructions
+
+### Prerequisites
+
+1. **Python 3.8+**: Install Python from [python.org](https://www.python.org/).
+2. **Redis**: Install Redis from [redis.io](https://redis.io/).
+3. **SQLite**: Comes pre-installed with Python.
+
+---
+### Installation
+
+1. **Clone the Repository**:
+   ```bash
+   git clone https://github.com/fsuarez16/realtime-leaderboard.git
+   cd realtime-leaderboard
+2. **Install Dependencies**:
+   ```bash
+   pip install fastapi uvicorn redis passlib[bcrypt] python-multipart jinja2 python-dotenv sqlalchemy
+3. **Install Dependencies**:
+   ```bash
+   pip install fastapi uvicorn redis passlib[bcrypt] python-multipart jinja2 python-dotenv sqlalchemy
+4. **Start Redis**:
+   ```bash
+   redis-server
+5. **Run the Application**:
+   ```bash
+   uvicorn backend.main:app --reload
+6. **Access**:
+   Open your browser and go to http://127.0.0.1:8000.
+---
+### How to Use
+
+1. **Register a User**:
+
+Go to /register and create a new user.
+
+2. **Login**:
+
+Go to /login and log in with your credentials.
+
+3. **Submit a Score**:
+
+Go to /submit_score, fill out the form, and submit it.
+
+4. **View the Leaderboard**:
+
+Go to /leaderboard/{game} to see the real-time leaderboard.
+
+---
+### Example Workflow
+
+1. **Register a User**:
+
+   ```bash
+   curl -X POST "http://127.0.0.1:8000/register" -H "Content-Type: application/json" -d '{"username": "alice", "password": "alice123"}'
+
+2. **Login**:
+
+   ```bash
+   curl -X POST "http://127.0.0.1:8000/login" -H "Content-Type: application/json" -d '{"username": "alice", "password": "alice123"}'
+
+4. **Submit a Score**:
+
+   ```bash
+   curl -X POST "http://127.0.0.1:8000/submit_score" -H "Authorization: Bearer <token>" -H "Content-Type: application/json" -d '{"game": "game1", "score": 5}'
+
+5. **View the Leaderboard**:
+
+Open http://127.0.0.1:8000/leaderboard/game1 in your browser.
